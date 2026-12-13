@@ -179,6 +179,15 @@ try {
     New-Item -ItemType Directory -Force -Path $DistBin | Out-Null
     Copy-Item $outputDll (Join-Path $DistBin "client.dll") -Force
 
+    $launcherObject = Join-Path $DistBin "graphics_launcher.obj"
+    $launcherExecutable = Join-Path $DistBin "DeCoFGraphicsLauncher.exe"
+    Write-Host "Building the native Windows game launcher..."
+    & $Python.Source "tools\msvc.py" cl /nologo /O2 /MT /W4 /DUNICODE /D_UNICODE ("/Fo" + $launcherObject) ("/Fe" + $launcherExecutable) "tools\graphics_launcher.c" /link /SUBSYSTEM:WINDOWS /MACHINE:X86 user32.lib kernel32.lib
+    if ($LASTEXITCODE -ne 0) {
+        throw "The DeCoF Graphics Launcher executable failed to build."
+    }
+    Require-Path $launcherExecutable "newly built DeCoF Graphics Launcher executable"
+
     Write-Host "Assembling a separate local game folder in dist..."
     & $Python.Source "tools\make_dist.py" --bin "build\graphics_release_bin"
     if ($LASTEXITCODE -ne 0) {
@@ -200,12 +209,7 @@ try {
         [System.IO.File]::WriteAllText($autoexec, ($presetCommand + [Environment]::NewLine), [System.Text.Encoding]::ASCII)
     }
 
-    $launchScript = Join-Path $Dist "START_GRAPHICS_BUILD.bat"
-    @'
-@echo off
-cd /d "%~dp0"
-start "" "%~dp0cof.exe"
-'@ | Set-Content -Path $launchScript -Encoding ASCII
+    Copy-Item $launcherExecutable (Join-Path $Dist "DeCoFGraphicsLauncher.exe") -Force
 
     $builtHash = (Get-FileHash $outputDll -Algorithm SHA256).Hash
     $distHash = (Get-FileHash (Join-Path $modFolder "cl_dlls\client.dll") -Algorithm SHA256).Hash
@@ -217,7 +221,7 @@ start "" "%~dp0cof.exe"
     Write-Host "Graphics build assembled successfully:"
     Write-Host "  $Dist"
     Write-Host "Launch with:"
-    Write-Host "  $launchScript"
+    Write-Host "  $(Join-Path $Dist 'DeCoFGraphicsLauncher.exe')"
     Write-Host "The Steam installation was not modified. The game still needs an in-game test."
 } finally {
     Pop-Location
