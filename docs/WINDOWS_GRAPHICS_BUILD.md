@@ -13,7 +13,7 @@ Only client.dll is rebuilt because the graphics changes in this branch are in th
 - The MSVC 14.27 x86 compiler/linker, its headers, and Windows 10 SDK 10.0.19041.0. The default paths match docs/tooling.md. The original 14.27.29112 compiler package is preferred for the closest match to retail; a different 14.27 compiler may produce different binary bytes.
 - The link-time SDK libraries expected by tools/msvc.py.
 - The VGUI library from the Half-Life SDK at refs/halflife/utils/vgui/lib/win32_vc6/vgui.lib.
-- irrKlang 1.6.0 32-bit headers and irrKlang.lib under refs/irrklang-1.6.0/.
+- The no-irrKlang fallback in this branch disables MP3 music and irrKlang-backed 2D sound effects; no irrKlang SDK is required.
 - id3lib 3.8.3 headers under refs/id3lib-3.8.3/include/.
 - A local Cry of Fear 1.6a installation. The script tries to locate it through the Steam registry and library folders; otherwise pass -GamePath pointing to the folder containing cof.exe.
 
@@ -57,3 +57,8 @@ The helper verifies that the client.dll copied into dist/ has the same SHA-256 h
 ## Direct launcher usage
 
 The native `DeCoFGraphicsLauncher.exe` can also be copied directly into the root of an existing Cry of Fear installation, next to `cof.exe`. When run, it verifies the `cryoffear/cl_dlls/client.dll` path, creates a default `cryoffear/cof_cinematic_graphics.cfg` only when one does not already exist (preserving the full preset in a branch-built package), adds an `exec cof_cinematic_graphics.cfg` line to that installation's `cryoffear/autoexec.cfg` if it is not already present, and then starts `cof.exe`. It changes only those two configuration files; it does not replace DLLs or game assets. The default launcher preset enables renderer options already registered by the retail game. The extra anisotropic-filtering cvar is deliberately kept out of this default preset because it exists only in the branch-built client DLL; the full local build process copies the richer preset into `dist/`.
+
+
+### Audio fallback build
+
+The `graphics/no-irrklang-fallback` branch defines `DECOF_NO_IRRKLANG` for the client DLL. It keeps the MP3 interface symbols so the client can link without the irrKlang 1.6.0 SDK, but music playback and irrKlang-backed 2D sound effects are no-ops. Other engine/game audio paths are not intentionally changed. This is a compatibility build, not a fully audio-equivalent release.

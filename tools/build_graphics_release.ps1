@@ -128,8 +128,6 @@ try {
     }
 
     Require-Path (Join-Path $Root "refs\halflife\utils\vgui\lib\win32_vc6\vgui.lib") "Half-Life VGUI import library"
-    Require-Path (Join-Path $Root "refs\irrklang-1.6.0\include") "irrKlang headers"
-    Require-Path (Join-Path $Root "refs\irrklang-1.6.0\lib\Win32-visualStudio\irrKlang.lib") "irrKlang import library"
     Require-Path (Join-Path $Root "refs\id3lib-3.8.3\include") "id3lib headers"
 
     if (-not (Test-Path $Retail)) {

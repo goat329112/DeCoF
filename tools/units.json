@@ -1114,7 +1114,8 @@
         "NDEBUG",
         "_WINDOWS",
         "CLIENT_DLL",
-        "CLIENT_WEAPONS"
+        "CLIENT_WEAPONS",
+        "DECOF_NO_IRRKLANG"
       ],
       "includes": [
         "src/cl_dll",
@@ -1862,7 +1863,6 @@
           "@id3lib.lib",
           "@cg.lib",
           "@cgGL.lib",
-          "refs/irrklang-1.6.0/lib/Win32-visualStudio/irrKlang.lib",
           "@DevIL.lib"
         ],
         "implibs": {
