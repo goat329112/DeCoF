@@ -1114,9 +1114,9 @@
         "NDEBUG",
         "_WINDOWS",
         "CLIENT_DLL",
-        "CLIENT_WEAPONS"
-      
-        "DECOF_NO_IRRKLANG",],
+        "CLIENT_WEAPONS",
+        "DECOF_NO_IRRKLANG"
+      ],
       "includes": [
         "src/cl_dll",
         "src/utils/vgui/include",
