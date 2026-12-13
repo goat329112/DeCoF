@@ -1125,7 +1125,6 @@
         "src/dlls",
         "src/game_shared",
         "src/external",
-        "refs/irrklang-1.6.0/include",
         "refs/id3lib-3.8.3/include"
       ],
       "toolchain": "msvc1427",
@@ -1862,7 +1861,6 @@
           "@id3lib.lib",
           "@cg.lib",
           "@cgGL.lib",
-          "refs/irrklang-1.6.0/lib/Win32-visualStudio/irrKlang.lib",
           "@DevIL.lib"
         ],
         "implibs": {
