@@ -36,6 +36,16 @@ The first supported image file found wins. The loader tries the image extensions
 - Retain source artwork outside the game folder so replacements can be revised without quality loss.
 - Test each replacement in-game for UV seams, transparency, mipmapping, and unexpected brightness before expanding the pack.
 
+## Validate a texture pack
+
+Before copying a pack into the game, run the standard-library validator from the repository root:
+
+```powershell
+python tools/validate_texture_pack.py "C:\\path\\to\\Cry of Fear\\textures"
+```
+
+The validator checks supported filename extensions, empty or oversized files, common image-header dimensions (PNG, JPEG, BMP, GIF, TGA, and DDS), very large images, and non-power-of-two dimensions. It also warns when the same filename is duplicated across quality tiers. A clean result is a useful preflight check, not a substitute for loading the pack in the game: the validator does not fully decode every DevIL format or verify visual correctness, alpha behavior, UV alignment, or GPU compatibility.
+
 ## AI-assisted restoration notes
 
 Treat AI upscaling as restoration, not redesign. Use the original texture as the structural reference; avoid inventing new doors, windows, props, symbols, or text. Check faces, repeating patterns, edges, and small lettering manually. Do not assume an upscaled diffuse image is a valid normal, specular, or height map: those are different data and should only be supplied when the renderer's exact naming and loading path has been verified.
