@@ -1,4 +1,4 @@
-name: Windows build helper validation
+name: Windows graphics launcher build
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   pull_request:
 
 jobs:
-  syntax-checks:
+  windows-launcher:
     runs-on: windows-2022
     steps:
       - name: Check out repository
@@ -37,3 +37,22 @@ jobs:
             $errors | Format-List
             exit 1
           }
+
+      - name: Set up MSVC x86 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Build native Windows launcher
+        shell: cmd
+        run: |
+          if not exist build\launcher mkdir build\launcher
+          cl /nologo /O2 /MT /W4 /DUNICODE /D_UNICODE /Fobuild\launcher\graphics_launcher.obj /Febuild\launcher\DeCoFGraphicsLauncher.exe tools\graphics_launcher.c /link /SUBSYSTEM:WINDOWS /MACHINE:X86 user32.lib kernel32.lib
+
+      - name: Upload Windows launcher executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeCoFGraphicsLauncher-windows-x86
+          path: build/launcher/DeCoFGraphicsLauncher.exe
+          if-no-files-found: error
+          retention-days: 14
