@@ -24,7 +24,6 @@
 
 // Optional filtering enhancement. It is only used when the driver advertises
 // EXT_texture_filter_anisotropic; otherwise textures retain the old GL path.
-static cvar_t *cv_texture_anisotropy_guess = NULL;
 static GLfloat max_texture_anisotropy_guess = 1.0f;
 static int texture_anisotropy_supported_guess = 0;
 
@@ -299,9 +298,6 @@ bool CTextureManager_guess::IsHardware_guess( void )
 
 void CTextureManager_guess::LevelInit_guess( void )
 {
-	if ( !cv_texture_anisotropy_guess )
-		cv_texture_anisotropy_guess = CVAR_CREATE( "gl_texture_anisotropy", "8", FCVAR_ARCHIVE );
-
 	if ( IsHardware_guess() )
 	{
 		ilInit();
@@ -325,9 +321,9 @@ void CTextureManager_guess::LoadFile_guess( texture_t_guess *tex )
 
 		// The setting is clamped to the hardware limit. A value of 1 disables
 		// anisotropic filtering; unsupported GPUs keep the legacy filtering path.
-		if ( texture_anisotropy_supported_guess && cv_texture_anisotropy_guess )
+		if ( texture_anisotropy_supported_guess )
 		{
-			GLfloat requested = cv_texture_anisotropy_guess->value;
+			GLfloat requested = CVAR_GET_FLOAT( "gl_texture_anisotropy" );
 			if ( requested < 1.0f )
 				requested = 1.0f;
 			if ( requested > max_texture_anisotropy_guess )
