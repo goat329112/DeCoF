@@ -153,7 +153,7 @@ std::string CTextureManager_guess::GetTexturePath_guess( const std::string &name
 		return result;
 	}
 
-	for ( int i = 3; i < 6; i++ )
+	for ( int i = 0; i < 6; i++ )
 	{
 		file = dir + "/" + mapname + "/";
 
