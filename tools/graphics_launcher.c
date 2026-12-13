@@ -24,7 +24,7 @@ static const char graphicsPreset[] =
 
 static int AppendAutoexecCommand(const wchar_t *autoexecPath)
 {
-    static const char command[] = "exec cof_cinematic_graphics.cfg\r\n";
+    static const char command[] = "\r\nexec cof_cinematic_graphics.cfg\r\n";
     HANDLE file;
     DWORD size;
     DWORD readBytes = 0;
