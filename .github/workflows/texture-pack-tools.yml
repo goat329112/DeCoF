@@ -1,0 +1,23 @@
+name: Texture pack tools
+
+on:
+  push:
+    branches:
+      - master
+      - graphics/texture-quality-paths
+  pull_request:
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile validator and tests
+        run: python -m py_compile tools/validate_texture_pack.py tools/tests/test_validate_texture_pack.py
+      - name: Run validator regression tests
+        run: python -m unittest discover -s tools/tests -v

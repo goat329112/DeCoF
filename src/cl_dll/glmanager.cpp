@@ -13,6 +13,8 @@
 
 #include "glmanager.h"
 
+#include <ctype.h>
+
 
 
 extern engine_studio_api_t IEngineStudio;
@@ -20,19 +22,30 @@ GLManager gl;
 
 bool GLManager::IsExtensionSupported(const char *ext)
 {
-	const char * extensions = (const char *)glGetString ( GL_EXTENSIONS );
-	const char * start = extensions;
-	const char * ptr;
+	if ( !ext || !ext[0] )
+		return false;
 
-	while ( ( ptr = strstr ( start, ext ) ) != NULL )
+	const char *extensions = (const char *)glGetString( GL_EXTENSIONS );
+	if ( !extensions )
+		return false;
+
+	const int extlen = (int)strlen( ext );
+	const char *match = extensions;
+
+	while ( ( match = strstr( match, ext ) ) != NULL )
 	{
-		// we've found, ensure name is exactly ext
-		const char * end = ptr + strlen ( ext );
-		if ( isspace ( *end ) || *end == '\0' )
+		// OpenGL extension names are space-delimited tokens. Check both ends
+		// so a longer extension cannot accidentally satisfy a shorter query.
+		const bool startsToken = ( match == extensions || isspace( (unsigned char)match[-1] ) );
+		const char *end = match + extlen;
+		const bool endsToken = ( *end == '\0' || isspace( (unsigned char)*end ) );
+
+		if ( startsToken && endsToken )
 			return true;
 
-		start = end;
+		match = end;
 	}
+
 	return false;
 }
 
@@ -195,7 +208,7 @@ void GLManager::VidInit()
 		Load_Rectangle_Textures();
 
 		gl.glGetIntegerv(GL_ALPHA_BITS, &alphabits);
-		gl.glGetIntegerv(GL_ALPHA_BITS, &stencilbits);
+		gl.glGetIntegerv(GL_STENCIL_BITS, &stencilbits);
 		gl.glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
 
 		// check hacked opengl library
@@ -418,8 +431,8 @@ int GLManager::Load_NV_register_combiners()
 
 int GLManager::Load_ARB_dot3()
 {
-	if (IsExtensionSupported("ARB_texture_env_combine") &&
-		IsExtensionSupported("ARB_texture_env_dot3"))
+	if (IsExtensionSupported("GL_ARB_texture_env_combine") &&
+		IsExtensionSupported("GL_ARB_texture_env_dot3"))
 	{
 		ARB_dot3_supported = TRUE;
 	}
