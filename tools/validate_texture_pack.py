@@ -109,7 +109,11 @@ def main():
                 continue
             if size > args.max_file_mb * 1024 * 1024:
                 errors.append("%s: file exceeds %d MiB" % (rel, args.max_file_mb))
-            dims = dimensions(full, ext)
+            try:
+                dims = dimensions(full, ext)
+            except (OSError, struct.error) as exc:
+                errors.append("%s: unreadable or truncated image header (%s)" % (rel, exc))
+                continue
             if dims:
                 width, height = dims
                 if not width or not height:
