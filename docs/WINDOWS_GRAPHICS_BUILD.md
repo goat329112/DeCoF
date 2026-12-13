@@ -1,6 +1,6 @@
 # Windows graphics build
 
-This builds the modified client.dll and assembles a separate local Cry of Fear folder in dist/. It does not modify the Steam installation and does not copy retail game files into tracked repository content.
+This builds the modified client.dll, compiles a native Windows DeCoFGraphicsLauncher.exe, and assembles a separate local Cry of Fear folder in dist/. It does not modify the Steam installation and does not copy retail game files into tracked repository content.
 
 ## What is rebuilt
 
@@ -50,6 +50,6 @@ The tool paths can also be supplied through the DECOF_MSVC_TOOLS_DIR, DECOF_MSVC
 
 ## Output and safety
 
-On success, the local folder is dist/. The helper places cof_cinematic_graphics.cfg in dist/cryoffear/ and adds an exec line to that copy's autoexec.cfg. Launch the separate copy with dist/START_GRAPHICS_BUILD.bat.
+On success, the local folder is dist/. The helper places cof_cinematic_graphics.cfg in dist/cryoffear/ and adds an exec line to that copy's autoexec.cfg. Launch the separate copy with dist/DeCoFGraphicsLauncher.exe. The launcher resolves cof.exe relative to its own folder and starts it with dist/ as the working directory.
 
 The helper verifies that the client.dll copied into dist/ has the same SHA-256 hash as the freshly linked DLL. This proves the right DLL was staged; it does not prove the game starts or that the renderer looks correct. A real Windows launch and in-game visual test are still required before calling the build a verified playable release.
