@@ -26,6 +26,21 @@ class ImageDimensionTests(unittest.TestCase):
         self.assertEqual(dimensions(self.write("test.png", header), ".png"),
                          (1024, 512))
 
+    def test_reads_bmp_dimensions(self):
+        header = bytearray(54)
+        header[:2] = b"BM"
+        header[14:18] = struct.pack("<I", 40)
+        header[18:26] = struct.pack("<ii", 800, 600)
+        self.assertEqual(dimensions(self.write("test.bmp", header), ".bmp"),
+                         (800, 600))
+
+    def test_reads_dds_dimensions(self):
+        header = bytearray(32)
+        header[:4] = b"DDS "
+        header[12:20] = struct.pack("<II", 256, 512)
+        self.assertEqual(dimensions(self.write("test.dds", header), ".dds"),
+                         (512, 256))
+
     def test_reads_valid_truecolor_tga_dimensions(self):
         header = bytearray(18)
         header[2] = 2
