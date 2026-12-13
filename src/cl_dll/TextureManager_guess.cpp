@@ -14,6 +14,19 @@
 #include "TextureManager_guess.h"
 #include <io.h>
 
+#ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#endif
+#ifndef GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT
+#define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
+#endif
+
+// Optional filtering enhancement. It is only used when the driver advertises
+// EXT_texture_filter_anisotropic; otherwise textures retain the old GL path.
+static cvar_t *cv_texture_anisotropy_guess = NULL;
+static GLfloat max_texture_anisotropy_guess = 1.0f;
+static int texture_anisotropy_supported_guess = 0;
+
 //=========================================================
 // Declarations this file takes from DevIL (IL/il.h)
 //=========================================================
@@ -61,14 +74,15 @@ CTextureManager_guess::~CTextureManager_guess()
 
 void CTextureManager_guess::CheckMipmapSupport_guess( void )
 {
-	const char *extensions = strdup( (const char *)glGetString( GL_EXTENSIONS ) );
-	float version = atof( (const char *)glGetString( GL_VERSION ) );
+	const char *extensions = (const char *)glGetString( GL_EXTENSIONS );
+	const char *versionString = (const char *)glGetString( GL_VERSION );
+	float version = versionString ? (float)atof( versionString ) : 0.0f;
 
 	if ( isExtensionSupported_guess( "GL_SGIS_generate_mipmap", extensions ) || isExtensionSupported_guess( "GL_EXT_generate_mipmap", extensions ) )
 	{
 		m_iMipmapMode_guess = 2;
 	}
-	else if ( version >= 1.4 )
+	else if ( version >= 1.4f )
 	{
 		m_iMipmapMode_guess = 1;
 	}
@@ -76,6 +90,21 @@ void CTextureManager_guess::CheckMipmapSupport_guess( void )
 	{
 		gEngfuncs.Con_Printf( "MipMap extension not found\n" );
 		m_iMipmapMode_guess = 0;
+	}
+
+	// Anisotropic filtering improves texture clarity at shallow viewing angles.
+	// Query the driver limit only after confirming the exact extension token.
+	texture_anisotropy_supported_guess = 0;
+	max_texture_anisotropy_guess = 1.0f;
+	if ( isExtensionSupported_guess( "GL_EXT_texture_filter_anisotropic", extensions ) )
+	{
+		GLfloat driverLimit = 1.0f;
+		glGetFloatv( GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &driverLimit );
+		if ( driverLimit > 1.0f )
+		{
+			max_texture_anisotropy_guess = driverLimit;
+			texture_anisotropy_supported_guess = 1;
+		}
 	}
 }
 
@@ -269,6 +298,9 @@ bool CTextureManager_guess::IsHardware_guess( void )
 
 void CTextureManager_guess::LevelInit_guess( void )
 {
+	if ( !cv_texture_anisotropy_guess )
+		cv_texture_anisotropy_guess = CVAR_CREATE( "gl_texture_anisotropy", "8", FCVAR_ARCHIVE );
+
 	if ( IsHardware_guess() )
 	{
 		ilInit();
@@ -287,7 +319,21 @@ void CTextureManager_guess::LoadFile_guess( texture_t_guess *tex )
 	if ( m_iMipmapMode_guess == 2 || m_iMipmapMode_guess == 1 )
 	{
 		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+		glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
 		glTexParameteri( GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE );
+
+		// The setting is clamped to the hardware limit. A value of 1 disables
+		// anisotropic filtering; unsupported GPUs keep the legacy filtering path.
+		if ( texture_anisotropy_supported_guess && cv_texture_anisotropy_guess )
+		{
+			GLfloat requested = cv_texture_anisotropy_guess->value;
+			if ( requested < 1.0f )
+				requested = 1.0f;
+			if ( requested > max_texture_anisotropy_guess )
+				requested = max_texture_anisotropy_guess;
+			if ( requested > 1.0f )
+				glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, requested );
+		}
 	}
 	else
 	{
@@ -419,27 +465,22 @@ void CTextureManager_guess::PrecachePlayerShadow_guess( void )
 
 byte isExtensionSupported_guess( const char *extension, const char *extensions )
 {
-	int len = strlen( extensions ) - 1;
-	int extlen = strlen( extension );
+	if ( !extension || !extension[0] || !extensions )
+		return false;
 
-	for ( int i = 0; i < len; i++ )
+	const int extlen = (int)strlen( extension );
+	const char *match = extensions;
+
+	while ( ( match = strstr( match, extension ) ) != NULL )
 	{
-		int j = 0;
+		const bool startsToken = ( match == extensions || isspace( (unsigned char)match[-1] ) );
+		const char *end = match + extlen;
+		const bool endsToken = ( *end == '\0' || isspace( (unsigned char)*end ) );
 
-		while ( 1 )
-		{
-			int a = tolower( extensions[i] );
-			int b = tolower( extension[j] );
+		if ( startsToken && endsToken )
+			return true;
 
-			if ( b != a )
-				break;
-
-			if ( j == extlen - 1 )
-				return true;
-
-			i++;
-			j++;
-		}
+		match = end;
 	}
 
 	return false;
