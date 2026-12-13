@@ -13,7 +13,7 @@ Only client.dll is rebuilt because the graphics changes in this branch are in th
 - The MSVC 14.27 x86 compiler/linker, its headers, and Windows 10 SDK 10.0.19041.0. The default paths match docs/tooling.md. The original 14.27.29112 compiler package is preferred for the closest match to retail; a different 14.27 compiler may produce different binary bytes.
 - The link-time SDK libraries expected by tools/msvc.py.
 - The VGUI library from the Half-Life SDK at refs/halflife/utils/vgui/lib/win32_vc6/vgui.lib.
-- irrKlang 1.6.0 32-bit headers and irrKlang.lib under refs/irrklang-1.6.0/.
+- The no-irrKlang fallback in this branch disables MP3 music and irrKlang-backed 2D sound effects; no irrKlang SDK is required.
 - id3lib 3.8.3 headers under refs/id3lib-3.8.3/include/.
 - A local Cry of Fear 1.6a installation. The script tries to locate it through the Steam registry and library folders; otherwise pass -GamePath pointing to the folder containing cof.exe.
 
