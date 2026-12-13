@@ -13,6 +13,7 @@ $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Retail = Join-Path $Root "versions\1.6a"
 $Dist = Join-Path $Root "dist"
+$DistBin = Join-Path $Root "build\graphics_release_bin"
 
 function Find-CryOfFearInstall {
     $steamRoots = New-Object System.Collections.Generic.List[string]
@@ -170,8 +171,16 @@ try {
     }
     Require-Path $outputDll "newly built client.dll"
 
+    # Use an isolated bin folder so stale builds of other DLLs can never
+    # replace the matching retail binaries in the assembled game.
+    if (Test-Path $DistBin) {
+        Remove-Item -Recurse -Force $DistBin
+    }
+    New-Item -ItemType Directory -Force -Path $DistBin | Out-Null
+    Copy-Item $outputDll (Join-Path $DistBin "client.dll") -Force
+
     Write-Host "Assembling a separate local game folder in dist..."
-    & $Python.Source "tools\make_dist.py" --bin "build\bin"
+    & $Python.Source "tools\make_dist.py" --bin "build\graphics_release_bin"
     if ($LASTEXITCODE -ne 0) {
         throw "Assembling dist failed."
     }
