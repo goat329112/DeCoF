@@ -46,6 +46,12 @@ python tools/validate_texture_pack.py "C:\\path\\to\\Cry of Fear\\textures"
 
 The validator checks supported filename extensions, empty or oversized files, common image-header dimensions (PNG, JPEG, BMP, GIF, TGA, and DDS), very large images, and non-power-of-two dimensions. It also warns when the same filename is duplicated across quality tiers. A clean result is a useful preflight check, not a substitute for loading the pack in the game: the validator does not fully decode every DevIL format or verify visual correctness, alpha behavior, UV alignment, or GPU compatibility.
 
+## Texture filtering quality
+
+The client texture manager exposes `gl_texture_anisotropy` for replacement textures loaded from the optional `textures/` override folders. On GPUs that advertise `GL_EXT_texture_filter_anisotropic`, the value is clamped to the driver's reported maximum and applied to mipmapped replacement textures. The default cinematic preset requests `8`; unsupported GPUs automatically keep the existing OpenGL filtering path.
+
+Values from `1` to the GPU maximum are accepted; `1` disables the enhancement. The setting is applied when a replacement texture is loaded, so reload the map after changing it. It does not alter original game assets or gameplay.
+
 ## AI-assisted restoration notes
 
 Treat AI upscaling as restoration, not redesign. Use the original texture as the structural reference; avoid inventing new doors, windows, props, symbols, or text. Check faces, repeating patterns, edges, and small lettering manually. Do not assume an upscaled diffuse image is a valid normal, specular, or height map: those are different data and should only be supplied when the renderer's exact naming and loading path has been verified.
