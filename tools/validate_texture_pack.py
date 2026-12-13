@@ -37,8 +37,17 @@ def dimensions(path, ext):
             h, w = struct.unpack("<II", head[12:20])
             return w, h
         if ext == ".tga" and len(head) >= 18:
+            # TGA has no fixed magic. Validate the header fields before
+            # trusting the dimensions, otherwise arbitrary files can look valid.
+            image_type = head[2]
+            color_map_type = head[1]
             w, h = struct.unpack("<HH", head[12:16])
-            if w and h:
+            pixel_depth = head[16]
+            valid_type = image_type in (1, 2, 3, 9, 10, 11)
+            valid_depth = pixel_depth in (8, 15, 16, 24, 32)
+            if (color_map_type in (0, 1) and valid_type and valid_depth
+                    and w and h and (image_type not in (1, 9) or color_map_type == 1)
+                    and (image_type not in (2, 3, 10, 11) or color_map_type == 0)):
                 return w, h
         if ext in (".jpg", ".jpe", ".jpeg") and head[:2] == b"\xff\xd8":
             f.seek(2)
