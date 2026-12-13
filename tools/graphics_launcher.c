@@ -106,18 +106,21 @@ static int InstallGraphicsPreset(const wchar_t *gameDirectory)
     lstrcpynW(presetPath, modDirectory, PATH_CAPACITY);
     lstrcatW(presetPath, L"\\cof_cinematic_graphics.cfg");
 
+    // Preserve an existing preset so a full branch build can keep its
+    // additional options such as anisotropic filtering.
     file = CreateFileW(presetPath, GENERIC_WRITE, FILE_SHARE_READ,
-                       NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE)
-        return 0;
-
-    if (!WriteFile(file, graphicsPreset, (DWORD)(sizeof(graphicsPreset) - 1),
-                   &written, NULL) || written != sizeof(graphicsPreset) - 1) {
+                       NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file != INVALID_HANDLE_VALUE) {
+        if (!WriteFile(file, graphicsPreset, (DWORD)(sizeof(graphicsPreset) - 1),
+                       &written, NULL) || written != sizeof(graphicsPreset) - 1) {
+            CloseHandle(file);
+            return 0;
+        }
+        FlushFileBuffers(file);
         CloseHandle(file);
+    } else if (GetLastError() != ERROR_FILE_EXISTS) {
         return 0;
     }
-    FlushFileBuffers(file);
-    CloseHandle(file);
 
     lstrcpynW(autoexecPath, modDirectory, PATH_CAPACITY);
     lstrcatW(autoexecPath, L"\\autoexec.cfg");
