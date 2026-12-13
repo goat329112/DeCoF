@@ -1115,7 +1115,8 @@
         "_WINDOWS",
         "CLIENT_DLL",
         "CLIENT_WEAPONS"
-      ],
+      
+        "DECOF_NO_IRRKLANG",],
       "includes": [
         "src/cl_dll",
         "src/utils/vgui/include",
@@ -1862,7 +1863,6 @@
           "@id3lib.lib",
           "@cg.lib",
           "@cgGL.lib",
-          "refs/irrklang-1.6.0/lib/Win32-visualStudio/irrKlang.lib",
           "@DevIL.lib"
         ],
         "implibs": {
