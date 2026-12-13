@@ -3,7 +3,9 @@ import os
 import struct
 import tempfile
 import unittest
+import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from validate_texture_pack import dimensions
 
 
