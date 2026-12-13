@@ -9,7 +9,6 @@
 static const char graphicsPreset[] =
     "// DeCoF graphics preset - installed by DeCoFGraphicsLauncher.exe\r\n"
     "// Enables the Paranoia OpenGL renderer features already present in the game.\r\n"
-    "// The optional anisotropy cvar takes effect with a branch-built client.dll.\r\n"
     "gl_renderer \"1\"\r\n"
     "gl_bump \"1\"\r\n"
     "gl_detailtex \"1\"\r\n"
@@ -17,7 +16,6 @@ static const char graphicsPreset[] =
     "gl_highspecular \"1\"\r\n"
     "gl_dynlight \"1\"\r\n"
     "gl_dynlight_ent \"1\"\r\n"
-    "gl_texture_anisotropy \"8\"\r\n"
     "gl_modelrenderer \"1\"\r\n"
     "gl_brushents \"1\"\r\n"
     "gl_lambert \"2\"\r\n";
