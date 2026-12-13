@@ -13,6 +13,7 @@
 #include "glmanager.h"
 #include "TextureManager_guess.h"
 #include <io.h>
+#include <ctype.h>
 
 #ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
