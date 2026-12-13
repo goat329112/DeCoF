@@ -57,3 +57,8 @@ The helper verifies that the client.dll copied into dist/ has the same SHA-256 h
 ## Direct launcher usage
 
 The native `DeCoFGraphicsLauncher.exe` can also be copied directly into the root of an existing Cry of Fear installation, next to `cof.exe`. When run, it verifies the `cryoffear/cl_dlls/client.dll` path, creates a default `cryoffear/cof_cinematic_graphics.cfg` only when one does not already exist (preserving the full preset in a branch-built package), adds an `exec cof_cinematic_graphics.cfg` line to that installation's `cryoffear/autoexec.cfg` if it is not already present, and then starts `cof.exe`. It changes only those two configuration files; it does not replace DLLs or game assets. The default launcher preset enables renderer options already registered by the retail game. The extra anisotropic-filtering cvar is deliberately kept out of this default preset because it exists only in the branch-built client DLL; the full local build process copies the richer preset into `dist/`.
+
+
+### Audio fallback build
+
+The `graphics/no-irrklang-fallback` branch defines `DECOF_NO_IRRKLANG` for the client DLL. It keeps the MP3 interface symbols so the client can link without the irrKlang 1.6.0 SDK, but music playback and irrKlang-backed 2D sound effects are no-ops. Other engine/game audio paths are not intentionally changed. This is a compatibility build, not a fully audio-equivalent release.
