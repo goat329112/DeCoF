@@ -17,14 +17,25 @@ import os
 import subprocess
 import sys
 
-TOOLS_DIR = r"I:\Tools\msvc-14.27.29112\bin\Hostx86\x86"
-VC_DIR = (r"C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools"
-          r"\VC\Tools\MSVC\14.27.29110")
-SDK_DIR = r"C:\Program Files (x86)\Windows Kits\10"
-SDK_VER = "10.0.19041.0"
-# Windows 10 SDK 10.0.19041.1 libraries (Lib\10.0.19041.0\ucrt and um), used
-# at link time only; headers and tools stay those of SDK_DIR
-SDK_LIB_DIR = r"I:\Tools\winsdk-10.0.19041.1\Windows Kits\10"
+# Defaults reproduce the retail compiler and library set. Environment
+# overrides let a local Windows build use equivalent installed tool paths
+# without editing this tracked file.
+TOOLS_DIR = os.environ.get(
+    "DECOF_MSVC_TOOLS_DIR",
+    r"I:\Tools\msvc-14.27.29112\bin\Hostx86\x86")
+VC_DIR = os.environ.get(
+    "DECOF_MSVC_VC_DIR",
+    os.path.join(r"C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools",
+                 r"VC\Tools\MSVC\14.27.29110"))
+SDK_DIR = os.environ.get(
+    "DECOF_WINDOWS_SDK_DIR",
+    r"C:\Program Files (x86)\Windows Kits\10")
+SDK_VER = os.environ.get("DECOF_WINDOWS_SDK_VERSION", "10.0.19041.0")
+# Defaults to the retail 10.0.19041.1 link libraries. May be overridden with
+# the installed Windows SDK root for a functional (not byte-identical) build.
+SDK_LIB_DIR = os.environ.get(
+    "DECOF_WINDOWS_SDK_LIB_DIR",
+    r"I:\Tools\winsdk-10.0.19041.1\Windows Kits\10")
 
 
 def cl_path():
