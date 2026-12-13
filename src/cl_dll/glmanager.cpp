@@ -431,8 +431,8 @@ int GLManager::Load_NV_register_combiners()
 
 int GLManager::Load_ARB_dot3()
 {
-	if (IsExtensionSupported("ARB_texture_env_combine") &&
-		IsExtensionSupported("ARB_texture_env_dot3"))
+	if (IsExtensionSupported("GL_ARB_texture_env_combine") &&
+		IsExtensionSupported("GL_ARB_texture_env_dot3"))
 	{
 		ARB_dot3_supported = TRUE;
 	}
