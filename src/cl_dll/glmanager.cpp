@@ -208,7 +208,7 @@ void GLManager::VidInit()
 		Load_Rectangle_Textures();
 
 		gl.glGetIntegerv(GL_ALPHA_BITS, &alphabits);
-		gl.glGetIntegerv(GL_ALPHA_BITS, &stencilbits);
+		gl.glGetIntegerv(GL_STENCIL_BITS, &stencilbits);
 		gl.glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size);
 
 		// check hacked opengl library
