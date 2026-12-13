@@ -53,3 +53,7 @@ The tool paths can also be supplied through the DECOF_MSVC_TOOLS_DIR, DECOF_MSVC
 On success, the local folder is dist/. The helper places cof_cinematic_graphics.cfg in dist/cryoffear/ and adds an exec line to that copy's autoexec.cfg. Launch the separate copy with dist/DeCoFGraphicsLauncher.exe. The launcher resolves cof.exe relative to its own folder and starts it with dist/ as the working directory.
 
 The helper verifies that the client.dll copied into dist/ has the same SHA-256 hash as the freshly linked DLL. This proves the right DLL was staged; it does not prove the game starts or that the renderer looks correct. A real Windows launch and in-game visual test are still required before calling the build a verified playable release.
+
+## Direct launcher usage
+
+The native `DeCoFGraphicsLauncher.exe` can also be copied directly into the root of an existing Cry of Fear installation, next to `cof.exe`. When run, it verifies the `cryoffear/cl_dlls/client.dll` path, writes `cryoffear/cof_cinematic_graphics.cfg`, adds an `exec cof_cinematic_graphics.cfg` line to that installation's `cryoffear/autoexec.cfg` if it is not already present, and then starts `cof.exe`. It changes only those two configuration files; it does not replace DLLs or game assets. The launcher can enable renderer features already present in the installed game. The branch-only anisotropic-filtering code still requires building and installing the modified `client.dll` using the full local build process above.
