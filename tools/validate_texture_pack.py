@@ -93,7 +93,7 @@ def main():
         tier = parts[-1].lower() if parts else ""
         if tier in TIERS:
             map_name = "/".join(parts[:-1])
-            tier_files[map_name][tier] = set()
+            tier_files[map_name][tier] = {}
 
         for filename in files:
             full = os.path.join(current, filename)
@@ -129,17 +129,23 @@ def main():
 
             if tier in TIERS:
                 key = filename.lower()
-                tier_files["/".join(parts[:-1])][tier].add(key)
+                tier_files["/".join(parts[:-1])][tier][key] = dims
 
     for map_name, tiers in sorted(tier_files.items()):
-        names = defaultdict(list)
-        for tier, files in tiers.items():
-            for name in files:
-                names[name].append(tier)
-        for name, present in sorted(names.items()):
-            if len(present) > 1:
-                warnings.append("%s/%s: present in tiers %s; first matching tier wins" %
-                                (map_name, name, ", ".join(present)))
+        names = set().union(*(set(files) for files in tiers.values()))
+        for name in sorted(names):
+            previous = None
+            previous_tier = None
+            for tier_name in TIERS:
+                dims = tiers.get(tier_name, {}).get(name)
+                if not dims:
+                    continue
+                pixels = dims[0] * dims[1]
+                if previous is not None and pixels > previous:
+                    warnings.append("%s/%s: %s tier (%dx%d) is larger than %s tier; consider reducing it" %
+                                    (map_name, name, tier_name, dims[0], dims[1], previous_tier))
+                previous = pixels
+                previous_tier = tier_name
 
     print("Texture pack: %s" % root)
     print("Supported image files checked: %d" % checked)
